@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoreBuilds™ Admin Access</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a, #1a1a3e, #0d0d25, #1e1e3f);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .orb1 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, #007bff, transparent);
+            top: 15%;
+            left: 10%;
+            animation: float1 22s ease-in-out infinite;
+        }
+
+        .orb2 {
+            width: 280px;
+            height: 280px;
+            background: radial-gradient(circle, #00d4ff, transparent);
+            bottom: 20%;
+            right: 15%;
+            animation: float2 20s ease-in-out infinite;
+        }
+
+        .orb3 {
+            width: 320px;
+            height: 320px;
+            background: radial-gradient(circle, #0099ff, transparent);
+            top: 50%;
+            right: 5%;
+            animation: float3 24s ease-in-out infinite;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(40px, -60px) scale(1.15); }
+            50% { transform: translate(-30px, -100px) scale(0.9); }
+            75% { transform: translate(50px, -40px) scale(1.08); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(-50px, 50px) scale(1.2); }
+            66% { transform: translate(30px, -30px) scale(0.95); }
+        }
+
+        @keyframes float3 {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            40% { transform: translate(-60px, -40px) scale(1.25); }
+            80% { transform: translate(40px, 60px) scale(0.85); }
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 123, 255, 0.3);
+            border-radius: 20px;
+            padding: 60px 50px;
+            box-shadow: 0 0 40px rgba(0, 123, 255, 0.2);
+            max-width: 450px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(0, 123, 255, 0.8);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #99c2ff;
+            margin-bottom: 40px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 1.05rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 123, 255, 0.4);
+            border-radius: 12px;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .input-field:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 25px rgba(0, 123, 255, 0.5);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.1rem;
+            background: transparent;
+            border: 2px solid #007bff;
+            border-radius: 12px;
+            color: #007bff;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 25px rgba(0, 123, 255, 0.4);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: rgba(0, 123, 255, 0.15);
+            box-shadow: 0 0 40px rgba(0, 123, 255, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: #666;
+            color: #666;
+            box-shadow: none;
+        }
+
+        .error-message {
+            color: #ff4444;
+            font-size: 0.95rem;
+            margin-top: 15px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 68, 68, 0.5);
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .attempts {
+            color: #ff9944;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .captcha-container {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .captcha-box {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(0, 123, 255, 0.3);
+            border-radius: 10px;
+            padding: 15px 25px;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 8px;
+            color: #007bff;
+            text-shadow: 0 0 15px rgba(0, 123, 255, 0.6);
+            user-select: none;
+        }
+
+        .captcha-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 153, 68, 0.4);
+            border-radius: 10px;
+            color: #fff;
+            outline: none;
+            text-align: center;
+            letter-spacing: 6px;
+            margin-bottom: 15px;
+        }
+
+        .captcha-input:focus {
+            border-color: #ff9944;
+            box-shadow: 0 0 20px rgba(255, 153, 68, 0.5);
+        }
+
+        .refresh-captcha {
+            background: transparent;
+            border: 1px solid rgba(0, 123, 255, 0.3);
+            color: #007bff;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .refresh-captcha:hover {
+            border-color: #007bff;
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.4);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                padding: 40px 30px;
+            }
+
+            .logo {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 0.9rem;
+            }
+
+            .input-field, .btn {
+                font-size: 1rem;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            .logo {
+                font-size: 1.7rem;
+            }
+
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <div class="login-container">
+        <div class="logo">COREBUILDS™</div>
+        <div class="subtitle">Admin Access Portal</div>
+
+        <div class="input-group">
+            <input 
+                type="password" 
+                id="pass" 
+                class="input-field" 
+                placeholder="Enter Access Code"
+                autocomplete="off"
+            >
+        </div>
+
+        <div id="captcha-section" class="captcha-container hidden">
+            <div class="captcha-box" id="captcha-code"></div>
+            <input 
+                type="text" 
+                id="captcha-input" 
+                class="captcha-input" 
+                placeholder="Enter code above"
+                autocomplete="off"
+            >
+            <button class="refresh-captcha" onclick="generateCaptcha()">🔄 New Code</button>
+        </div>
+
+        <button id="btn" class="btn">Access</button>
+
+        <div id="error-msg" class="error-message hidden"></div>
+        <div id="attempts-msg" class="attempts hidden"></div>
+    </div>
+
+    <script>
+        const correctPassword = 'corebuilds#102304512';
+        const redirectUrl = 'https://formsubmit.co/confirm/f310343269e58c9480a1582f0cfca039';
+        let failedAttempts = 0;
+        let captchaRequired = false;
+        let currentCaptcha = '';
+
+        const passInput = document.getElementById('pass');
+        const btn = document.getElementById('btn');
+        const errorMsg = document.getElementById('error-msg');
+        const attemptsMsg = document.getElementById('attempts-msg');
+        const captchaSection = document.getElementById('captcha-section');
+        const captchaInput = document.getElementById('captcha-input');
+
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let captcha = '';
+            for (let i = 0; i < 6; i++) {
+                captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            currentCaptcha = captcha;
+            document.getElementById('captcha-code').textContent = captcha;
+            captchaInput.value = '';
+        }
+
+        function showError(message) {
+            errorMsg.textContent = message;
+            errorMsg.classList.remove('hidden');
+            setTimeout(() => {
+                errorMsg.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showAttempts() {
+            const remaining = 3 - failedAttempts;
+            attemptsMsg.textContent = `${remaining} attempt${remaining === 1 ? '' : 's'} remaining`;
+            attemptsMsg.classList.remove('hidden');
+        }
+
+        btn.addEventListener('click', () => {
+            if (captchaRequired) {
+                const enteredCaptcha = captchaInput.value.trim().toUpperCase();
+                if (enteredCaptcha !== currentCaptcha) {
+                    showError('Incorrect captcha. Try again.');
+                    generateCaptcha();
+                    return;
+                }
+            }
+
+            const enteredPassword = passInput.value.trim();
+
+            if (enteredPassword === correctPassword) {
+                btn.textContent = 'ACCESS GRANTED ✓';
+                btn.style.borderColor = '#00ff88';
+                btn.style.color = '#00ff88';
+                btn.style.boxShadow = '0 0 40px rgba(0, 255, 136, 0.6)';
+                
+                setTimeout(() => {
+                    window.location.href = redirectUrl;
+                }, 1000);
+            } else {
+                failedAttempts++;
+                
+                if (failedAttempts >= 3) {
+                    btn.disabled = true;
+                    captchaRequired = true;
+                    captchaSection.classList.remove('hidden');
+                    generateCaptcha();
+                    showError('Too many failed attempts. Complete the captcha to continue.');
+                    attemptsMsg.classList.add('hidden');
+                    
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.textContent = 'VERIFY & ACCESS';
+                    }, 2000);
+                } else {
+                    showError('Incorrect password');
+                    showAttempts();
+                    passInput.value = '';
+                    passInput.focus();
+                }
+            }
+        });
+
+        passInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !btn.disabled) {
+                btn.click();
+            }
+        });
+
+        captchaInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !btn.disabled) {
+                btn.click();
+            }
+        });
+
+        passInput.focus();
+    </script>
+</body>
+</html>
