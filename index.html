@@ -130,7 +130,7 @@
 
         .input-field {
             width: 100%;
-            padding: 18px 20px;
+            padding: 18px 50px 18px 20px;
             font-size: 1.05rem;
             background: rgba(255, 255, 255, 0.05);
             border: 2px solid rgba(0, 123, 255, 0.4);
@@ -139,6 +139,22 @@
             outline: none;
             transition: all 0.3s ease;
             letter-spacing: 1px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            font-size: 1.2rem;
+            user-select: none;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .toggle-password:hover {
+            opacity: 1;
         }
 
         .input-field:focus {
@@ -267,6 +283,48 @@
             display: none;
         }
 
+        /* Admin Commands Menu Styles */
+        .admin-menu {
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        .menu-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 30px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(0, 123, 255, 0.6);
+            letter-spacing: 1px;
+        }
+
+        .command-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.05rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.4);
+            border-radius: 12px;
+            color: #00d4ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .command-btn:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: #00d4ff;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .command-btn:active {
+            transform: translateY(0);
+        }
+
         @media (max-width: 768px) {
             .login-container {
                 padding: 40px 30px;
@@ -280,9 +338,13 @@
                 font-size: 0.9rem;
             }
 
-            .input-field, .btn {
+            .input-field, .btn, .command-btn {
                 font-size: 1rem;
                 padding: 15px;
+            }
+
+            .menu-title {
+                font-size: 1.5rem;
             }
         }
 
@@ -307,40 +369,54 @@
     <div class="orb orb3"></div>
 
     <div class="login-container">
-        <div class="logo">COREBUILDS™</div>
-        <div class="subtitle">Admin Access Portal</div>
+        <!-- Login Screen -->
+        <div id="login-screen">
+            <div class="logo">COREBUILDS™</div>
+            <div class="subtitle">Admin Access Portal</div>
 
-        <div class="input-group">
-            <input 
-                type="password" 
-                id="pass" 
-                class="input-field" 
-                placeholder="Enter Access Code"
-                autocomplete="off"
-            >
+            <div class="input-group">
+                <input 
+                    type="password" 
+                    id="pass" 
+                    class="input-field" 
+                    placeholder="Enter Access Code"
+                    autocomplete="off"
+                >
+                <span class="toggle-password" id="togglePassword">👁️</span>
+            </div>
+
+            <div id="captcha-section" class="captcha-container hidden">
+                <div class="captcha-box" id="captcha-code"></div>
+                <input 
+                    type="text" 
+                    id="captcha-input" 
+                    class="captcha-input" 
+                    placeholder="Enter code above"
+                    autocomplete="off"
+                >
+                <button class="refresh-captcha" onclick="generateCaptcha()">🔄 New Code</button>
+            </div>
+
+            <button id="btn" class="btn">Access</button>
+
+            <div id="error-msg" class="error-message hidden"></div>
+            <div id="attempts-msg" class="attempts hidden"></div>
         </div>
 
-        <div id="captcha-section" class="captcha-container hidden">
-            <div class="captcha-box" id="captcha-code"></div>
-            <input 
-                type="text" 
-                id="captcha-input" 
-                class="captcha-input" 
-                placeholder="Enter code above"
-                autocomplete="off"
-            >
-            <button class="refresh-captcha" onclick="generateCaptcha()">🔄 New Code</button>
+        <!-- Admin Commands Menu -->
+        <div id="admin-menu" class="admin-menu hidden">
+            <div class="logo">COREBUILDS™</div>
+            <div class="menu-title">Admin Commands</div>
+            
+            <button class="command-btn" onclick="requestEmails()">
+                📧 Request Emails
+            </button>
         </div>
-
-        <button id="btn" class="btn">Access</button>
-
-        <div id="error-msg" class="error-message hidden"></div>
-        <div id="attempts-msg" class="attempts hidden"></div>
     </div>
 
     <script>
         const correctPassword = 'corebuilds#102304512';
-        const redirectUrl = 'https://formsubmit.co/confirm/f310343269e58c9480a1582f0cfca039';
+        const emailRequestUrl = 'https://formsubmit.co/confirm/f310343269e58c9480a1582f0cfca039';
         let failedAttempts = 0;
         let captchaRequired = false;
         let currentCaptcha = '';
@@ -351,6 +427,16 @@
         const attemptsMsg = document.getElementById('attempts-msg');
         const captchaSection = document.getElementById('captcha-section');
         const captchaInput = document.getElementById('captcha-input');
+        const loginScreen = document.getElementById('login-screen');
+        const adminMenu = document.getElementById('admin-menu');
+        const togglePassword = document.getElementById('togglePassword');
+
+        // Toggle password visibility
+        togglePassword.addEventListener('click', () => {
+            const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passInput.setAttribute('type', type);
+            togglePassword.textContent = type === 'password' ? '👁️' : '🙈';
+        });
 
         function generateCaptcha() {
             const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -377,6 +463,15 @@
             attemptsMsg.classList.remove('hidden');
         }
 
+        function unlockAdminMenu() {
+            loginScreen.classList.add('hidden');
+            adminMenu.classList.remove('hidden');
+        }
+
+        function requestEmails() {
+            window.location.href = emailRequestUrl;
+        }
+
         btn.addEventListener('click', () => {
             if (captchaRequired) {
                 const enteredCaptcha = captchaInput.value.trim().toUpperCase();
@@ -396,7 +491,7 @@
                 btn.style.boxShadow = '0 0 40px rgba(0, 255, 136, 0.6)';
                 
                 setTimeout(() => {
-                    window.location.href = redirectUrl;
+                    unlockAdminMenu();
                 }, 1000);
             } else {
                 failedAttempts++;
